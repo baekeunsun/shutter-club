@@ -521,6 +521,40 @@ body.light .stage{box-shadow:0 0 0 10px var(--cream),0 0 0 11px rgba(255,255,255
   font-family:var(--sans);font-weight:500;font-size:13px;line-height:1.5;border:1px solid #a88a66;box-shadow:0 10px 26px rgba(0,0,0,.45),inset 0 1px 0 rgba(255,255,255,.6);
   opacity:0;transition:opacity .25s,transform .25s;z-index:60;pointer-events:none;max-width:calc(100vw - 32px);text-align:center}
 #toast.show{opacity:1;transform:translateX(-50%) translateY(0)}
+
+/* ───────── 작은 폰 보정 (360~430px) ───────── */
+@media (max-width:899px){
+  /* 프레임 선택: 한 화면에 가깝게 — 레이아웃 5칸 한 줄, 인화지는 가로로 넘기기 */
+  #s-frame h2{font-size:19px;margin-bottom:10px!important}
+  #s-frame .layouts{grid-template-columns:repeat(5,1fr);gap:6px}
+  #s-frame .layout-btn{min-height:70px;padding:6px 2px 6px;gap:5px}
+  #s-frame .layout-btn span{font-size:10px;white-space:nowrap}
+  #s-frame .lay-ic{transform:scale(.8);transform-origin:bottom center}
+  #s-frame .divider{margin:12px 0}
+  #s-frame .frames,#s-frame .frames.wide{display:flex;gap:10px;overflow-x:auto;padding:14px 10px 8px;scroll-snap-type:x proximity;-webkit-overflow-scrolling:touch}
+  #s-frame .frame-card{flex:0 0 auto;width:86px;padding:4px 2px;scroll-snap-align:start}
+  #s-frame .frames.wide .frame-card{width:150px}
+  #s-frame .frame-card canvas{max-height:120px}
+  #s-frame .frame-card span{font-size:11px;white-space:nowrap}
+  /* 촬영: 카운터 줄을 숨기고(진행은 LIVE 배지에 표시) 소품은 한 줄 가로 스크롤 */
+  #s-shoot .panel > .eyebrow:first-child,#s-shoot .counter,#s-shoot .panel > .divider{display:none}
+  #s-shoot .panel > .field:first-of-type{margin-top:0!important}
+  #s-shoot .two>*,#s-shoot .panel,#s-shoot .field{min-width:0;max-width:100%}
+  #propSeg{display:flex;width:100%;max-width:100%;flex-wrap:nowrap;overflow-x:auto;-webkit-overflow-scrolling:touch;scrollbar-width:none}
+  #propSeg::-webkit-scrollbar{display:none}
+  #propSeg button{flex:0 0 auto;white-space:nowrap}
+  #btnShootBack{white-space:nowrap;font-size:13px;padding-inline:6px}
+  .sticky-actions .btn{white-space:nowrap}
+  #s-pick .note{font-size:12px}
+}
+@media (max-width:899px) and (max-height:720px){
+  .stage-wrap .stage{width:min(50%,calc(50% * var(--cell,1.333) / 1.3333),calc(21dvh * var(--cell,1.333)))}
+  #s-shoot .seg button,#s-shoot .toggle{min-height:28px}
+  #s-shoot .field{margin-top:6px!important}
+  #s-shoot .panel .row{margin-top:6px!important}
+  #s-shoot .panel{padding:10px 12px}
+  .lobby{transform:scale(.94);transform-origin:top center;margin-bottom:-18px}
+}
 </style>
 </head>
 <body>
@@ -661,7 +695,7 @@ body.light .stage{box-shadow:0 0 0 10px var(--cream),0 0 0 11px rgba(255,255,255
         <div class="panel">
           <div class="eyebrow">02 · 촬영</div>
           <div class="counter"><span id="shotNo">0</span><small> / 6</small></div>
-          <p class="note" id="shootNote">셔터를 누르면 3초 뒤 첫 컷, 이어서 여섯 번 찍어요. 그중 <b id="keepN">4</b>장을 골라요.</p>
+          <p class="note" id="shootNote">셔터를 누르면 카운트다운 뒤 여섯 번 찍어요. 그중 <b id="keepN">4</b>장을 골라요.</p>
           <div class="divider"></div>
           <div class="field">
             <span class="eyebrow">톤</span>
@@ -817,8 +851,8 @@ const FRAME_CATS = ['색상', '크리스마스', '컨셉'];
 const FILTERS = [
   { id: 'none', name: '컬러', css: '' },
   { id: 'mono', name: '흑백', gray: 1, contrast: 1.12, bright: 1.02, fade: .15, grain: .05, css: 'grayscale(1) contrast(1.1)' },
-  { id: 'glow', name: '뽀샤시', bright: 1.1, contrast: .86, sat: .86, glow: .6, fade: .45, tint: [6, 1, 4], pink: 4, css: 'brightness(1.1) contrast(.87) saturate(.9)' },
-  { id: 'film', name: '필름', sepia: .18, sat: .84, contrast: .92, bright: 1.04, fade: .4, grain: .06, css: 'sepia(.18) saturate(.84) contrast(.92) brightness(1.04)' },
+  { id: 'glow', name: '뽀샤시', bright: 1.18, contrast: .84, sat: .9, fade: .15, css: '' },   // 예전 화면 미리보기와 같은 값 (글로우·핑크 보정 없음)
+  { id: 'film', name: '필름', sepia: .18, sat: .84, contrast: .92, bright: 1.04, css: '' },
 ];
 
 /* ═══════════════ 상태 ═══════════════ */
@@ -830,7 +864,6 @@ const S = {
   date: true, logo: true, border: true,
   shooting: false, fromFiles: false, sound: true, light: false, guide: false, finalBlob: null,
 };
-try { S.sound = localStorage.getItem('booth.sound') !== '0'; } catch (e) {}
 const L = () => LAYOUTS[S.layout];
 const KEEP = () => L().rects.length;
 
@@ -869,6 +902,7 @@ function audio() {
   } catch (e) { return null; }
 }
 function beep(freq, dur = .1, vol = .12, type = 'sine') {
+  return;   // 효과음 없음 (셔터 소리만 남김)
   const a = audio(); if (!a) return;
   const o = a.createOscillator(), g = a.createGain();
   o.type = type; o.frequency.value = freq;
@@ -890,13 +924,12 @@ function shutterSound() {
     const f = a.createBiquadFilter(); f.type = 'bandpass'; f.frequency.value = fq; f.Q.value = .9;
     src.connect(f).connect(g).connect(a.destination); src.start(a.currentTime + t);
   };
-  play(0, .5, 1800); play(.08, .35, 2600);
+  play(0, .22, 2200);
 }
 $('#btnSound').addEventListener('click', (e) => {
   S.sound = !S.sound;
   e.currentTarget.setAttribute('aria-pressed', String(S.sound));
   e.currentTarget.textContent = S.sound ? '♪' : '✕';
-  try { localStorage.setItem('booth.sound', S.sound ? '1' : '0'); } catch (err) {}
   if (S.sound) beep(880, .08);
 });
 $('#btnSound').setAttribute('aria-pressed', String(S.sound));
@@ -1013,10 +1046,12 @@ function startToneLoop() {
   cancelAnimationFrame(toneRaf);
   const tc = document.getElementById('toneCanvas'), vid = document.getElementById('video');
   const tick = () => {
-    if (S.screen !== 'shoot' || S.filter.id === 'none' || !S.stream || !vid.videoWidth) { tc.hidden = true; if (S.screen === 'shoot' && S.filter.id !== 'none') toneRaf = requestAnimationFrame(tick); return; }
-    const w = 480, h = Math.round(480 * vid.videoHeight / vid.videoWidth);
+    if (S.screen !== 'shoot' || S.filter.id === 'none' || !S.stream || !vid.videoWidth) { tc.hidden = true; propsCanvas.style.opacity = ''; if (S.screen === 'shoot' && S.filter.id !== 'none') toneRaf = requestAnimationFrame(tick); return; }
+    const w = 720, h = Math.round(720 * vid.videoHeight / vid.videoWidth);
     if (tc.width !== w || tc.height !== h) { tc.width = w; tc.height = h; }
-    const t = document.createElement('canvas'); t.width = w; t.height = h; t.getContext('2d').drawImage(vid, 0, 0, w, h);
+    const t = document.createElement('canvas'); t.width = w; t.height = h; const tg = t.getContext('2d'); tg.drawImage(vid, 0, 0, w, h);
+    if (propsCanvas.width) tg.drawImage(propsCanvas, 0, 0, w, h);   // 소품·눈도 같은 톤을 입힌다 (인화와 동일)
+    propsCanvas.style.opacity = '0';
     tc.getContext('2d').drawImage(applyFilterTo(t, S.filter), 0, 0);
     tc.classList.toggle('mirror', S.mirror); tc.hidden = false;
     toneRaf = requestAnimationFrame(tick);
@@ -1097,7 +1132,7 @@ function fmtDate(d) {
   return `${d.getFullYear()}.${p(d.getMonth() + 1)}.${p(d.getDate())}`;
 }
 function currentOpts(extra) {
-  return Object.assign({ layout: S.layout, frame: S.frame, filter: S.filter, picked: S.picked, date: S.date, logo: S.logo, border: S.border }, extra || {});
+  return Object.assign({ layout: S.layout, frame: S.frame, filter: FILTERS[0], picked: S.picked, date: S.date, logo: S.logo, border: S.border }, extra || {});
 }
 
 /* ═══════════════ 프레임 선택 화면 ═══════════════ */
@@ -1120,7 +1155,7 @@ function buildFrameGrid(container) {
     const b = document.createElement('button'); b.type = 'button'; b.className = 'frame-card';
     b.setAttribute('aria-pressed', String(frame.id === S.frame.id));
     const cv = document.createElement('canvas');
-    compose({ canvas: cv, scale: 280 / Math.max(lay.H, lay.W * .9), layout: S.layout, frame, filter: S.filter, picked: full ? S.picked : null, date: true, logo: true, border: S.border });
+    compose({ canvas: cv, scale: 280 / Math.max(lay.H, lay.W * .9), layout: S.layout, frame, filter: FILTERS[0], picked: full ? S.picked : null, date: true, logo: true, border: S.border });
     const sp = document.createElement('span'); sp.textContent = frame.name;
     b.append(cv, sp);
     b.addEventListener('click', () => {
@@ -1175,7 +1210,21 @@ function camError(err) {
   if (n === 'NotReadableError') return '다른 앱이 카메라를 쓰고 있어요. 그 앱을 닫고 다시 시도해 주세요.';
   return '카메라를 켜지 못했어요. (' + (n || '알 수 없음') + ')';
 }
+function resetShootOpts() {
+  S.filter = FILTERS[0]; S.timer = 3; S.prop = 'none'; S.snow = false; S.guide = false;
+  pressGroup($('#toneSeg'), 'data-tone', 'none'); pressGroup($('#timerSeg'), 'data-timer', 3); pressGroup($('#propSeg'), 'data-prop', 'none');
+  $('#btnSnow').setAttribute('aria-pressed', 'false'); $('#btnGuide').setAttribute('aria-pressed', 'false'); $('#gridGuide').hidden = true;
+  setPropState(''); setLight(false);
+}
+function resetFrameOpts() {
+  S.layout = 's4'; S.frame = FRAMES[0]; S.frameCat = document.body.classList.contains('xmas') ? '크리스마스' : '색상';
+  S.date = true; S.logo = true; S.border = true;
+  pressGroup($('#layoutSeg'), 'data-layout', 's4');
+  ['btnDate', 'btnLogo', 'btnBorder'].forEach(id => $('#' + id).setAttribute('aria-pressed', 'true'));
+  applyCellAspect();
+}
 async function enterShoot() {
+  resetShootOpts();
   applyCellAspect();
   S.shots = []; S.picked = []; S.fromFiles = false; cellCache.clear(); buildRail(); $('#shotNo').textContent = '0';
   $('#keepN').textContent = String(KEEP());
@@ -1454,7 +1503,7 @@ function grabFrame() {
     lastDetect = 0; const faces = detectFaces();
     drawProps(g, faces, c.width, c.height, S.prop);
   }
-  return c;
+  return applyFilterTo(c, S.filter);
 }
 function buildRail() {
   const rail = $('#rail'); rail.replaceChildren();
@@ -1472,7 +1521,7 @@ function buildRail() {
 function thumbURL(c, w, styled) {
   const t = document.createElement('canvas'); const k = w / c.width; t.width = w; t.height = Math.round(c.height * k);
   t.getContext('2d').drawImage(c, 0, 0, t.width, t.height);
-  return (styled ? applyFilterTo(t, S.filter) : t).toDataURL('image/jpeg', .8);
+  return t.toDataURL('image/jpeg', .8);
 }
 function flash() { const f = $('#flash'); f.classList.remove('on'); void f.offsetWidth; f.classList.add('on'); }
 
@@ -1483,8 +1532,7 @@ $('#btnShoot').addEventListener('click', async () => {
   const btn = $('#btnShoot'); btn.disabled = true; $('#btnFlip').disabled = true; $('#btnShootBack').disabled = true;
   const ring = $('#ring'), cnt = $('#count'), hint = $('#hint');
   try {
-    ring.hidden = false; hint.hidden = false; hint.textContent = '준비'; cnt.classList.remove('go');
-    for (let n = 3; n >= 1; n--) { cnt.textContent = String(n); beep(n === 1 ? 700 : 500, .09); await wait(1000); }
+    ring.hidden = false; hint.hidden = true; cnt.classList.remove('go');
     for (let i = 0; i < TOTAL_SHOTS; i++) {
       $('#liveText').textContent = `${i + 1} / ${TOTAL_SHOTS}`;
       $('#shotNo').textContent = String(i);
@@ -1521,7 +1569,7 @@ async function loadFiles(files) {
   if (!shots.length) { toast('이미지를 읽지 못했어요'); return; }
   stopCamera();
   S.shots = shots; S.picked = []; S.fromFiles = true; cellCache.clear();
-  if (S.screen === 'home') { go('frame'); buildFrameCats($('#frameCats'), $('#frameGrid')); buildFrameGrid($('#frameGrid')); }
+  if (S.screen === 'home') { resetFrameOpts(); go('frame'); buildFrameCats($('#frameCats'), $('#frameGrid')); buildFrameGrid($('#frameGrid')); }
   else { go('pick'); buildPick(); }
 }
 function fileToCanvas(file) {
@@ -1595,7 +1643,6 @@ $('#btnFinish').addEventListener('click', async () => {
     const c = compose(currentOpts());
     const blob = await new Promise(r => c.toBlob(r, 'image/png'));
     S.finalBlob = blob;
-    try { const t = document.createElement('canvas'); const k = 360 / c.height; t.width = Math.round(c.width * k); t.height = 360; t.getContext('2d').drawImage(c, 0, 0, t.width, t.height); const u = t.toDataURL('image/jpeg', .8); localStorage.setItem('booth.last', u); showLastStrip(u); } catch (e) {}
     const img = $('#finalImg');
     if (img.dataset.url) URL.revokeObjectURL(img.dataset.url);
     const url = URL.createObjectURL(blob); img.src = url; img.dataset.url = url;
@@ -1693,20 +1740,19 @@ $('#btnRestart').addEventListener('click', () => {
   for (let i = 0; i < 40; i++) { const f = document.createElement('i'); const sz = 3 + Math.random() * 4;
     f.style.cssText = `left:${Math.random() * 100}%;width:${sz}px;height:${sz}px;opacity:${.35 + Math.random() * .5};animation-duration:${8 + Math.random() * 10}s;animation-delay:${-Math.random() * 18}s`; sf.appendChild(f); }
   // 마지막 인화물 걸어두기
-  try { const last = localStorage.getItem('booth.last'); if (last) showLastStrip(last); } catch (e) {}
+  try { ['booth.last', 'booth.xmas', 'booth.sound'].forEach(k => localStorage.removeItem(k)); } catch (e) {}
 })();
 /* 크리스마스 컨셉 토글 (캐비닛 스위치) */
 (function xmasToggle() {
-  let on = false; try { on = localStorage.getItem('booth.xmas') === '1'; } catch (e) {}
+  let on = false;
   const apply = () => {
     document.body.classList.toggle('xmas', on); $('#scene').classList.toggle('xmas', on);
     $('#btnXmas').setAttribute('aria-pressed', String(on));
-    if (on) { S.frameCat = '크리스마스'; S.prop = 'hat+nose'; S.snow = true; }
-    else { S.frameCat = '색상'; S.prop = 'none'; S.snow = false; }
+    S.frameCat = on ? '크리스마스' : '색상'; S.prop = 'none'; S.snow = false;
     pressGroup($('#propSeg'), 'data-prop', S.prop);
   };
   apply();
-  $('#btnXmas').addEventListener('click', () => { on = !on; try { localStorage.setItem('booth.xmas', on ? '1' : '0'); } catch (e) {} apply(); beep(on ? 988 : 660, .08, .07); });
+  $('#btnXmas').addEventListener('click', () => { on = !on; apply(); beep(on ? 988 : 660, .08, .07); });
 })();
 function showLastStrip(url) {
   const el = $('#lastStrip'); el.replaceChildren();
@@ -1730,7 +1776,7 @@ async function enterBooth(viaDoor) {
     $('#door').classList.add('open');
     await wait(window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 50 : 850);
   }
-  S.fromFiles = false;
+  S.fromFiles = false; resetFrameOpts();
   go('frame'); buildFrameCats($('#frameCats'), $('#frameGrid')); buildFrameGrid($('#frameGrid'));
   entering = false;
 }
