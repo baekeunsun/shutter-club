@@ -7,7 +7,7 @@
 <title>Shutter Club</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@500;600;700&family=Gothic+A1:wght@400;500;600;700&family=Gowun+Batang:wght@400;700&family=Great+Vibes&family=Nanum+Myeongjo:wght@800&family=Jua&family=Pacifico&family=East+Sea+Dokdo&family=Nanum+Brush+Script&family=Cinzel:wght@900&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@500;600;700&family=Gothic+A1:wght@400;500;600;700;900&family=Gowun+Batang:wght@400;700&family=Great+Vibes&family=Nanum+Myeongjo:wght@800&family=Jua&family=Pacifico&family=East+Sea+Dokdo&family=Nanum+Brush+Script&family=Cinzel:wght@900&family=Black+Han+Sans&family=Anton&family=Space+Mono:wght@700&family=Instrument+Serif:ital@0;1&family=VT323&display=swap">
 <style>
 /* ───────── tokens: 극장 로비 — 그린 스투코 벽, 나무 캐비닛, 크림 종이, 황동 (3-1) ───────── */
 :root{
@@ -164,6 +164,7 @@ body.xmas .sticky-actions::before,body.xmas .foot::before{content:"";position:ab
 .chip[aria-pressed="true"]{background:var(--ink);color:var(--cream);border-color:var(--ink)}
 .chip:disabled{color:var(--ink-3);border-color:var(--paper-2)}
 .chips{display:flex;gap:8px;flex-wrap:wrap}
+#propSeg button.cat-off{display:none}
 .seg{display:inline-flex;flex-wrap:wrap;gap:2px;padding:2px;background:var(--paper-2);border:1px solid var(--paper-edge);border-radius:var(--r-ctrl)}
 .seg button{min-height:36px;padding:0 14px;border:0;border-radius:3px;background:transparent;color:var(--ink-2);font-family:var(--sans);font-weight:500;font-size:13px;letter-spacing:.02em;line-height:1;transition:background-color .35s}
 .seg button[aria-pressed="true"]{background:var(--ink);color:var(--cream);box-shadow:0 1px 2px rgba(0,0,0,.3)}
@@ -717,6 +718,7 @@ body.light .stage{box-shadow:0 0 0 10px var(--cream),0 0 0 11px rgba(255,255,255
           </div>
           <div class="field" style="margin-top:12px">
             <span class="eyebrow eb-prop">소품</span>
+            <div class="chips" id="propCats" style="margin-bottom:8px"></div>
             <div class="seg" id="propSeg">
               <button type="button" data-prop="none">없음</button>
               <button type="button" data-prop="hat">산타 모자</button>
@@ -727,6 +729,10 @@ body.light .stage{box-shadow:0 0 0 10px var(--cream),0 0 0 11px rgba(255,255,255
             <button type="button" data-prop="beard">산타 수염</button>
             <button type="button" data-prop="hat+beard">모자 + 수염</button>
             <button type="button" data-prop="elf">산타 요정</button>
+            <button type="button" data-prop="pup">바바 귀</button>
+            <button type="button" data-prop="pup+pnose">바바 귀 + 코</button>
+            <button type="button" data-prop="hug">바바 안기</button>
+            <button type="button" data-prop="pup+hug">바바 귀 + 안기</button>
             <button type="button" data-prop="luck">복 뽑기</button>
             <button type="button" data-prop="meme" id="propMeme" hidden>한해</button>
             <button type="button" data-prop="meme2" id="propMeme2" hidden>나를 보는 한해</button>
@@ -861,7 +867,13 @@ FRAMES.push(
 );
 FRAMES.push({ id: 'pigeon', cat: '기타', name: '구구구구', bg: '#cfcabd', ink: '#2b2b2b', pattern: 'pigeon' });
 FRAMES.push({ id: 'sky', cat: '기타', name: '하늘 접수', bg: '#16131a', ink: '#f6f1e6', pattern: 'sky' });
-const FRAME_CATS = ['색상', '크리스마스', '새해', '컨셉', '기타'];
+FRAMES.push(
+  { id: 'baba-dump', cat: '바바', name: 'baba.zip', bg: '#3a2616', ink: '#ffffff', pattern: 'baba-dump' },
+  { id: 'baba-duty', cat: '바바', name: '바바 근무중', bg: '#FF2D8E', ink: '#17090F', c: '#EFFF3B', pattern: 'baba-duty' },
+  { id: 'baba-black', cat: '바바', name: '바바 블랙', bg: '#0d0d0d', ink: '#f2efe8', pattern: 'baba-black' },
+  { id: 'baba-maison', cat: '바바', name: '메종 바바', bg: '#EFE8DC', ink: '#5A0F1C', pattern: 'baba-maison' },
+);
+const FRAME_CATS = ['색상', '크리스마스', '새해', '컨셉', '기타', '바바'];
 
 /* ═══════════════ 필터 ═══════════════ */
 const FILTERS = [
@@ -1124,6 +1136,10 @@ function frameLayer(frame, W, H, footTop, rects) {
     g.fillStyle = '#f6f1e6'; g.font = `800 ${Math.round(sz * .36)}px 'Nanum Myeongjo',serif`; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText('無', 0, -sz * .17); g.fillText('雙', 0, sz * .2); g.restore();
     const d = new Date(), ds = `${d.getFullYear()}.${String(d.getMonth() + 1).padStart(2, '0')}.${String(d.getDate()).padStart(2, '0')}`;
     g.font = `700 ${Math.round(17 * q)}px 'Inter Tight',sans-serif`; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillStyle = '#d9a93a'; try { g.letterSpacing = `${4 * q}px`; } catch (e) {} g.fillText(`SHUTTER CLUB · ${ds}`, tx0 + tw / 2, fy + fh * .88); try { g.letterSpacing = '0px'; } catch (e) {}
+  } else if (frame.pattern === 'baba-dump') { babaDumpPaper(g, W, H, footTop, rects, rnd);
+  } else if (frame.pattern === 'baba-duty') { babaDutyPaper(g, W, H, footTop, rects, rnd, frame);
+  } else if (frame.pattern === 'baba-black') { babaBlackPaper(g, W, H, footTop, rects, rnd);
+  } else if (frame.pattern === 'baba-maison') { babaMaisonPaper(g, W, H, footTop, rects, rnd);
   } else if (frame.pattern === 'confetti') {
     const cols = ['#e9c25a', '#f3e6c9', '#c8372d', '#7fb7a4'];
     for (let i = 0; i < 320 * (W * H) / (1200 * 1800); i++) { g.save(); g.translate(rnd() * W, rnd() * H); g.rotate(rnd() * Math.PI); g.globalAlpha = .5 + rnd() * .5; g.fillStyle = cols[i % 4]; g.fillRect(-4 * u, -1.5 * u, (4 + rnd() * 6) * u, 3 * u); g.restore(); }
@@ -1315,6 +1331,222 @@ function skyOverlay(g, rects) {
   // 장군: 마지막 컷 모서리를 딛고 올라선다
   if (ready(LUBU_IMG) && rects.length) { const W = g.canvas.width, H = g.canvas.height, q = Math.min(W, H) / 1200, fy = Math.max(...rects.map(r => r.y + r.h)), fh = H - fy, mx = rects[0].x, gh = fh * 1.5, gw = gh * LUBU_IMG.naturalWidth / LUBU_IMG.naturalHeight, gx = -mx * .1, gy = H - gh + fh * .06;
     g.save(); g.shadowColor = '#050406'; g.shadowBlur = 14 * q; for (let n = 0; n < 5; n++) g.drawImage(LUBU_IMG, gx, gy, gw, gh); g.shadowColor = '#c81e1e'; g.shadowBlur = 5 * q; g.drawImage(LUBU_IMG, gx, gy, gw, gh); g.restore(); }
+}
+/* ═══════════════ 바바 프레임 3종 ═══════════════ */
+const BABA = {};
+['d42.jpg', 'd45.jpg', 'd40.jpg', 'd46.jpg', 'd41.jpg', 'd37.jpg', 'd31.jpg', 'p39.jpg', 'p43.jpg', 'p47.jpg', 'p29.jpg', 'o36.webp', 'o44.webp', 'o33.webp', 'o49.webp', 'id.jpg', 'k26.webp', 'k48.webp', 'k54.webp', 'k56.webp', 'm33.webp', 'm44.webp', 'm27.webp', 'm58.webp', 'm49.webp', 'ksoul.png'].forEach(f => {
+  const im = new Image(); im.onload = () => { try { frameCache.clear(); if (S.screen === 'frame') buildFrameGrid($('#frameGrid')); } catch (e) {} };
+  im.src = 'assets/baba/' + f; BABA[f.split('.')[0]] = im;
+});
+const bOk = k => BABA[k] && BABA[k].complete && BABA[k].naturalWidth;
+const bH = (k, w) => bOk(k) ? w * BABA[k].naturalHeight / BABA[k].naturalWidth : w;
+function bImg(g, k, cx, cy, w, rot = 0, sh = 0) {
+  if (!bOk(k)) return; const h = bH(k, w);
+  g.save(); g.translate(cx, cy); g.rotate(rot);
+  if (sh === 'soft') { g.shadowColor = 'rgba(30,10,10,.28)'; g.shadowBlur = w * .05; g.shadowOffsetY = w * .02; }
+  else if (sh) { g.shadowColor = '#111'; g.shadowBlur = 0; g.shadowOffsetX = sh; g.shadowOffsetY = sh; }
+  g.imageSmoothingEnabled = k[0] !== 'x'; g.drawImage(BABA[k], -w / 2, -h / 2, w, h); g.restore();
+}
+function bFit(g, txt, font, size, maxW) { g.font = font.replace('%', Math.round(size)); const m = g.measureText(txt).width; if (m > maxW) { size *= maxW / m; g.font = font.replace('%', Math.round(size)); } return size; }
+function bTrack(g, txt, cx, y, sp, dry) {
+  const cs = [...txt], ws = cs.map(ch => g.measureText(ch).width), tot = ws.reduce((a, b) => a + b, 0) + sp * (cs.length - 1);
+  if (dry) return tot; const ta = g.textAlign; g.textAlign = 'left'; let x = cx - tot / 2; cs.forEach((ch, i) => { g.fillText(ch, x, y); x += ws[i] + sp; }); g.textAlign = ta; return tot;
+}
+function bBarcode(g, x, y, w, h, col, seed = 5) {
+  let s = seed; const r = () => (s = (s * 9301 + 49297) % 233280) / 233280; g.fillStyle = col; const un = w / 95; let cx = x;
+  while (cx < x + w) { const bw = (1 + Math.floor(r() * 3)) * un; g.fillRect(cx, y, Math.min(bw, x + w - cx), h); cx += bw + (1 + Math.floor(r() * 3)) * un; }
+}
+function bLogo(g, cx, cy, w, col) {
+  if (!bOk('ksoul')) return; const im = BABA.ksoul, h = bH('ksoul', w);
+  if (!col) { g.drawImage(im, cx - w / 2, cy - h / 2, w, h); return; }
+  const t = document.createElement('canvas'); t.width = im.naturalWidth; t.height = im.naturalHeight; const tg = t.getContext('2d');
+  tg.drawImage(im, 0, 0); tg.globalCompositeOperation = 'source-in'; tg.fillStyle = col; tg.fillRect(0, 0, t.width, t.height); g.drawImage(t, cx - w / 2, cy - h / 2, w, h);
+}
+const bDims = (W, H, fy, rects) => { const fh = H - fy; return { q: Math.min(W, H) / 1200, fh, mx: rects[0].x, topM: rects[0].y, fq: Math.min(1, W / 1200) * fh / 282 }; };
+const bBelow = (rects, r) => rects.find(o => o.x === r.x && o.y > r.y);
+
+/* ① baba.zip: 플래시 디카 사진 덤프 */
+function babaCover(g, k, x, y, w, h, ax = .5, ay = .5) { if (!bOk(k)) return; const im = BABA[k], kk = Math.max(w / im.naturalWidth, h / im.naturalHeight), dw = im.naturalWidth * kk, dh = im.naturalHeight * kk; g.save(); g.beginPath(); g.rect(x, y, w, h); g.clip(); g.drawImage(im, x + (w - dw) * ax, y + (h - dh) * ay, dw, dh); g.restore(); }
+function babaGrain(g, W, H, rnd, a = .06) { for (let n = 0; n < W * H / 500; n++) { g.fillStyle = rnd() < .5 ? `rgba(255,255,255,${a})` : `rgba(0,0,0,${a})`; g.fillRect(rnd() * W, rnd() * H, 2, 2); } }
+function babaStamp(g, x, y, size, align = 'right') { const d = new Date(), t = `'${String(d.getFullYear()).slice(2)} ${String(d.getMonth() + 1).padStart(2, '0')} ${String(d.getDate()).padStart(2, '0')}`; g.save(); g.font = `${Math.round(size)}px 'VT323', monospace`; g.textAlign = align; g.textBaseline = 'alphabetic'; g.shadowColor = 'rgba(255,90,0,.9)'; g.shadowBlur = size * .35; g.fillStyle = '#ff9a3c'; g.fillText(t, x, y); g.shadowBlur = 0; g.fillStyle = '#ffc37a'; g.fillText(t, x, y); g.restore(); }
+function babaDumpPaper(g, W, H, fy, rects, rnd) {
+  const { q, fh, mx, topM, fq } = bDims(W, H, fy, rects), T = ['d42', 'd45', 'd40', 'd46', 'd41', 'd37'];
+  g.fillStyle = '#3a2616'; g.fillRect(0, 0, W, H);
+  if (H >= W) { const n = Math.max(2, Math.round(H / (950 * q))); for (let i = 0; i < n; i++) babaCover(g, T[i % T.length], 0, Math.floor(i * H / n), W, Math.ceil(H / n) + 1); }
+  else { const n = 3; for (let i = 0; i < n; i++) babaCover(g, T[i % T.length], Math.floor(i * W / n), 0, Math.ceil(W / n) + 1, H); }
+  g.fillStyle = 'rgba(30,16,6,.16)'; g.fillRect(0, 0, W, H); babaGrain(g, W, H, rnd, .07);
+  // 하단: 눈만 잘라 낸 띠
+  const sx = mx, sy = fy + 42 * q, sw = W - mx * 2, shh = H - sy - 50 * q; babaCover(g, 'd31', sx, sy, sw, shh, .5, .45);
+  g.fillStyle = 'rgba(0,0,0,.18)'; g.fillRect(sx, sy, sw, shh);
+  g.save(); g.shadowColor = 'rgba(0,0,0,.6)'; g.shadowBlur = 8 * q; g.fillStyle = '#fff'; g.textBaseline = 'middle';
+  g.textAlign = 'left'; g.font = `700 ${Math.round(24 * q)}px 'Inter Tight', sans-serif`; g.fillText('baba.zip', mx, topM * .52);
+  g.textAlign = 'right'; g.font = `600 ${Math.round(15 * q)}px 'Inter Tight', sans-serif`; g.fillText('33 PHOTOS · 100% FUR · 0% CHILL', W - mx, topM * .52);
+  g.textAlign = 'center'; g.font = `italic ${Math.round(34 * fq)}px 'Instrument Serif', 'Nanum Myeongjo', serif`; g.fillText('바바가 보고 있다.', W / 2, sy + shh - 30 * fq);
+  bLogo(g, sx + sw - 80 * fq, sy + 52 * fq, 118 * fq); g.restore();
+  babaStamp(g, sx + 18 * fq, sy + shh - 16 * fq, 34 * fq, 'left');
+  g.save(); g.translate(W - mx * .5, (topM + fy) / 2); g.rotate(Math.PI / 2); g.shadowColor = 'rgba(0,0,0,.6)'; g.shadowBlur = 6 * q; g.fillStyle = '#fff'; g.textAlign = 'center'; g.textBaseline = 'middle'; g.font = `600 ${Math.round(13 * q)}px 'Inter Tight', sans-serif`; bTrack(g, 'BABA  /  K-SOUL VINTAGE STAFF  /  SEOUL', 0, 0, 4 * q); g.restore();
+}
+function babaPrint(g, k, cx, cy, w, rot) { if (!bOk(k)) return; const h = bH(k, w), b = w * .045; g.save(); g.translate(cx, cy); g.rotate(rot); g.shadowColor = 'rgba(0,0,0,.45)'; g.shadowBlur = w * .08; g.shadowOffsetY = w * .03; g.fillStyle = '#f6f3ec'; g.fillRect(-w / 2 - b, -h / 2 - b, w + b * 2, h + b * 2); g.shadowColor = 'transparent'; g.drawImage(BABA[k], -w / 2, -h / 2, w, h); g.restore(); }
+function babaDumpOverlay(g, rects, W, H, fy) {
+  rects.forEach((r, n) => { const w = Math.min(r.w, r.h * 1.34), x = r.x, y = r.y, x2 = r.x + r.w, y2 = r.y + r.h;
+    switch (n % 4) {
+      case 0: babaPrint(g, 'p39', x2 - w * .085, y2 - w * .1, w * .15, .09); break;
+      case 1: babaPrint(g, 'p43', x + w * .1, y + w * .075, w * .19, -.07); break;
+      case 2: babaPrint(g, 'p47', x2 - w * .08, y + w * .11, w * .15, .06); break;
+      default: babaPrint(g, 'p29', x + w * .085, y2 - w * .1, w * .15, -.08);
+    }
+    babaStamp(g, (n % 4 === 0 || n % 4 === 2) ? x + w * .025 : x2 - w * .025, y2 - w * .025, w * .04, (n % 4 === 0 || n % 4 === 2) ? 'left' : 'right'); });
+}
+
+/* ② 바바 근무중: 근무 기록표 */
+const BABA_SHIFT = ['10:00 출근 (1등)', '13:00 휴게시간 (법정)', '15:00 매장 순찰', '19:00 칼퇴'];
+function babaDutyPaper(g, W, H, fy, rects, rnd, frame) {
+  const { q, fh, mx, topM, fq } = bDims(W, H, fy, rects), AC = frame.c || '#EFFF3B', INK = frame.ink || '#17090F';
+  babaGrain(g, W, H, rnd, .03);
+  g.textBaseline = 'middle'; g.fillStyle = INK; g.font = `700 ${Math.round(15 * q)}px 'Inter Tight', sans-serif`;
+  g.save(); g.globalAlpha = .7; { const t = 'K-SOUL VINTAGE — STAFF', tot = bTrack(g, t, 0, 0, 3 * q, true); bTrack(g, t, mx + tot / 2, topM * .52, 3 * q); const t2 = 'EMPLOYEE OF THE MONTH (12개월 연속)', tot2 = bTrack(g, t2, 0, 0, 2 * q, true); bTrack(g, t2, W - mx - tot2 / 2, topM * .52, 2 * q); } g.restore();
+  g.textAlign = 'left'; g.font = `700 ${Math.round(19 * q)}px 'Space Mono', 'Gothic A1', monospace`;
+  rects.forEach((r, n) => { const x = r.x + (Math.abs(r.y + r.h - fy) < 2 && r.x === rects[0].x ? 330 * fq : 0), y = r.y + r.h + 23 * q; g.fillStyle = AC; g.beginPath(); g.arc(x + 7 * q, y, 6 * q, 0, 7); g.fill(); g.fillStyle = INK; g.fillText(BABA_SHIFT[n % 4], x + 24 * q, y); });
+  // 하단 제목: 사원증과 바바 사이
+  const tx = W / 2 - 75 * fq; g.textAlign = 'center'; bFit(g, '바바 근무중', "900 %px 'Gothic A1', sans-serif", 84 * fq, 325 * fq); g.fillText('바바 근무중', tx, fy + fh * .5);
+  g.font = `700 ${Math.round(16 * fq)}px 'Gothic A1', sans-serif`; g.fillText('월급은 간식으로 받습니다', tx, fy + fh * .73); g.font = `700 ${Math.round(14 * fq)}px 'Space Mono', monospace`; g.fillText(fmtDate(new Date()), tx, fy + fh * .86);
+}
+function babaRR(g, x, y, w, h, r) { g.beginPath(); g.moveTo(x + r, y); g.arcTo(x + w, y, x + w, y + h, r); g.arcTo(x + w, y + h, x, y + h, r); g.arcTo(x, y + h, x, y, r); g.arcTo(x, y, x + w, y, r); g.closePath(); }
+// 가격표(스윙 택): 구멍에 끈이 달린 크라프트 종이
+function babaSwingTag(g, cx, cy, w, rot, sx, sy) {
+  const h = w * 1.55, K = '#3b2a18';
+  g.save(); g.strokeStyle = '#F6EEDC'; g.lineWidth = w * .022; g.lineCap = 'round'; g.beginPath(); g.moveTo(sx, sy); g.quadraticCurveTo((sx + cx) / 2 - w * .2, (sy + cy - h / 2) / 2 + w * .15, cx - Math.sin(rot) * (-h * .4), cy - Math.cos(rot) * (h * .4)); g.stroke(); g.restore();
+  g.save(); g.translate(cx, cy); g.rotate(rot); g.shadowColor = 'rgba(0,0,0,.35)'; g.shadowBlur = w * .08; g.shadowOffsetY = w * .03;
+  g.fillStyle = '#F6EEDC'; g.beginPath(); g.moveTo(-w / 2 + w * .2, -h / 2); g.lineTo(w / 2 - w * .2, -h / 2); g.lineTo(w / 2, -h / 2 + w * .2); g.lineTo(w / 2, h / 2); g.lineTo(-w / 2, h / 2); g.lineTo(-w / 2, -h / 2 + w * .2); g.closePath(); g.fill(); g.shadowColor = 'transparent';
+  g.fillStyle = '#1b1b1b'; g.beginPath(); g.arc(0, -h * .4, w * .05, 0, 7); g.fill(); g.strokeStyle = K; g.lineWidth = w * .012; g.beginPath(); g.arc(0, -h * .4, w * .085, 0, 7); g.stroke();
+  g.fillStyle = K; g.textAlign = 'center'; g.textBaseline = 'middle'; g.font = `700 ${Math.round(w * .075)}px 'Inter Tight', sans-serif`; bTrack(g, 'K-SOUL VINTAGE', 0, -h * .24, w * .012);
+  g.font = `${Math.round(w * .34)}px 'Black Han Sans', 'Jua', sans-serif`; g.fillText('바바', 0, -h * .04);
+  g.setLineDash([w * .03, w * .03]); g.beginPath(); g.moveTo(-w * .38, h * .13); g.lineTo(w * .38, h * .13); g.stroke(); g.setLineDash([]);
+  g.font = `700 ${Math.round(w * .1)}px 'Gothic A1', sans-serif`; g.fillText('비매품', 0, h * .23); g.font = `700 ${Math.round(w * .115)}px 'Space Mono', 'Gothic A1', monospace`; g.fillText('₩ 간식 3개', 0, h * .36);
+  g.restore();
+}
+// 사원증 + 목줄
+function babaIdCard(g, cx, cy, w, rot, strapX, ac) {
+  const h = w * .68, K = '#2B1B3D';
+  g.save(); g.translate(cx, cy); g.rotate(rot); g.shadowColor = 'rgba(0,0,0,.4)'; g.shadowBlur = w * .06; g.shadowOffsetY = w * .025; g.fillStyle = '#FFF8EA'; babaRR(g, -w / 2, -h / 2, w, h, w * .05); g.fill(); g.shadowColor = 'transparent';
+  g.save(); babaRR(g, -w / 2, -h / 2, w, h, w * .05); g.clip(); g.fillStyle = K; g.fillRect(-w / 2, -h / 2, w, h * .25); g.restore();
+  bLogo(g, -w * .33, -h * .375, w * .22); g.fillStyle = '#fff'; g.textAlign = 'center'; g.textBaseline = 'middle'; g.font = `700 ${Math.round(w * .05)}px 'Inter Tight', sans-serif`; bTrack(g, 'STAFF', w * .3, -h * .375, w * .02);
+  const pw = w * .3, ph = pw * 1.2, px = -w * .44, py = -h * .19; if (bOk('id')) g.drawImage(BABA.id, px, py, pw, ph);
+  g.fillStyle = K; g.textAlign = 'left'; g.font = `900 ${Math.round(w * .13)}px 'Gothic A1', sans-serif`; g.fillText('바바', -w * .09, -h * .08);
+  g.font = `700 ${Math.round(w * .045)}px 'Space Mono', monospace`; g.fillText('BABA · No.001', -w * .09, h * .07);
+  g.font = `700 ${Math.round(w * .05)}px 'Gothic A1', sans-serif`; g.fillText('직급: 사장님보다 높음', -w * .09, h * .185);
+  bBarcode(g, -w * .09, h * .28, w * .5, h * .11, K, 7); g.restore();
+}
+function babaStampBox(g, cx, cy, w, rot, l1, l2, col = '#FF5A1F') {
+  const h = w * .62; g.save(); g.translate(cx, cy); g.rotate(rot); g.globalAlpha = .92; g.strokeStyle = col; g.fillStyle = col; g.lineWidth = w * .035; babaRR(g, -w / 2, -h / 2, w, h, w * .06); g.stroke(); g.lineWidth = w * .012; babaRR(g, -w / 2 + w * .06, -h / 2 + w * .06, w - w * .12, h - w * .12, w * .03); g.stroke();
+  g.textAlign = 'center'; g.textBaseline = 'middle'; g.font = `900 ${Math.round(w * .13)}px 'Gothic A1', sans-serif`; bTrack(g, l1, 0, -h * .2, w * .03); g.font = `${Math.round(w * .3)}px 'Black Han Sans', 'Jua', sans-serif`; g.fillText(l2, 0, h * .13); g.restore();
+}
+// 테이프로 붙인 근무 증거 사진
+function babaTaped(g, k, cx, cy, w, rot, cap, hand) {
+  if (!bOk(k)) return; const h = bH(k, w), b = w * .06, bb = w * .2;
+  g.save(); g.translate(cx, cy); g.rotate(rot); g.shadowColor = 'rgba(43,27,61,.35)'; g.shadowBlur = w * .07; g.shadowOffsetY = w * .03; g.fillStyle = '#FFF8EA'; g.fillRect(-w / 2 - b, -h / 2 - b, w + b * 2, h + b + bb); g.shadowColor = 'transparent';
+  g.drawImage(BABA[k], -w / 2, -h / 2, w, h);
+  g.fillStyle = '#2B1B3D'; g.textAlign = 'center'; g.textBaseline = 'middle'; g.font = hand ? `${Math.round(w * .15)}px 'East Sea Dokdo', 'Gothic A1', sans-serif` : `700 ${Math.round(w * .1)}px 'Gothic A1', sans-serif`; g.fillText(cap, 0, h / 2 + bb * .5);
+  g.save(); g.translate(0, -h / 2 - b); g.rotate(-.06); g.globalAlpha = .9; g.fillStyle = '#EFFF3B'; g.fillRect(-w * .2, -w * .055, w * .4, w * .11); g.restore(); g.restore();
+}
+// 출퇴근 기록 카드
+function babaTimeCard(g, cx, cy, w, rot) {
+  const h = w * 1.5, K = '#17090F', P = '#FF2D8E';
+  g.save(); g.translate(cx, cy); g.rotate(rot); g.shadowColor = 'rgba(0,0,0,.35)'; g.shadowBlur = w * .07; g.shadowOffsetY = w * .03; g.fillStyle = '#F6EEDC'; g.fillRect(-w / 2, -h / 2, w, h); g.shadowColor = 'transparent';
+  g.fillStyle = K; g.textAlign = 'center'; g.textBaseline = 'middle'; g.font = `700 ${Math.round(w * .085)}px 'Space Mono', monospace`; bTrack(g, 'TIME CARD', 0, -h * .4, w * .02);
+  g.strokeStyle = K; g.lineWidth = w * .012; g.beginPath(); g.moveTo(-w * .4, -h * .33); g.lineTo(w * .4, -h * .33); g.stroke();
+  g.font = `900 ${Math.round(w * .2)}px 'Gothic A1', sans-serif`; g.fillText('바바', 0, -h * .22);
+  g.font = `700 ${Math.round(w * .095)}px 'Space Mono', monospace`; [['IN', '10:00', -.08], ['OUT', '19:00', .03]].forEach(([a, b, yy]) => { g.textAlign = 'left'; g.fillStyle = K; g.fillText(a, -w * .38, h * yy); g.textAlign = 'right'; g.fillStyle = P; g.fillText(b, w * .38, h * yy); g.strokeStyle = 'rgba(23,9,15,.3)'; g.lineWidth = w * .006; g.beginPath(); g.moveTo(-w * .4, h * (yy + .055)); g.lineTo(w * .4, h * (yy + .055)); g.stroke(); });
+  g.textAlign = 'center'; g.fillStyle = K; g.font = `700 ${Math.round(w * .075)}px 'Gothic A1', sans-serif`; g.fillText('지각 0 · 결근 0', 0, h * .15);
+  g.restore();
+}
+// 감열지 영수증
+function babaReceipt(g, cx, top, w, rot) {
+  const h = w * 1.42, K = '#17090F';
+  g.save(); g.translate(cx, top); g.rotate(rot); g.shadowColor = 'rgba(0,0,0,.35)'; g.shadowBlur = w * .07; g.shadowOffsetY = w * .03; g.fillStyle = '#FBF8F0';
+  g.beginPath(); g.moveTo(-w / 2, 0); g.lineTo(w / 2, 0); g.lineTo(w / 2, h); for (let n = 0; n < 12; n++) g.lineTo(w / 2 - (n + .5) * w / 12, h + (n % 2 ? 0 : -w * .04)); g.lineTo(-w / 2, h); g.closePath(); g.fill(); g.shadowColor = 'transparent';
+  g.fillStyle = K; g.textBaseline = 'middle'; g.textAlign = 'center'; g.font = `700 ${Math.round(w * .075)}px 'Space Mono', monospace`; g.fillText('K-SOUL VINTAGE', 0, h * .1);
+  g.setLineDash([w * .025, w * .025]); g.strokeStyle = K; g.lineWidth = w * .008; const dash = y => { g.beginPath(); g.moveTo(-w * .42, y); g.lineTo(w * .42, y); g.stroke(); }; dash(h * .18);
+  g.font = `700 ${Math.round(w * .068)}px 'Gothic A1', sans-serif`; [['쓰다듬기 ×12', '₩0', .27], ['손님 응대 ×31', '₩0', .38], ['귀여움 ×∞', '₩0', .49]].forEach(([a, b, yy]) => { g.textAlign = 'left'; g.fillText(a, -w * .42, h * yy); g.textAlign = 'right'; g.fillText(b, w * .42, h * yy); });
+  dash(h * .58); g.setLineDash([]);
+  g.textAlign = 'left'; g.font = `900 ${Math.round(w * .08)}px 'Gothic A1', sans-serif`; g.fillText('합계', -w * .42, h * .68); g.textAlign = 'right'; g.fillText('간식 3개', w * .42, h * .68);
+  g.textAlign = 'center'; g.font = `700 ${Math.round(w * .06)}px 'Gothic A1', sans-serif`; g.fillText('담당: 바바', 0, h * .8); bBarcode(g, -w * .3, h * .86, w * .6, h * .06, K, 11);
+  g.save(); g.translate(0, 0); g.rotate(-.05); g.globalAlpha = .9; g.fillStyle = '#EFFF3B'; g.fillRect(-w * .2, -w * .06, w * .4, w * .12); g.restore(); g.restore();
+}
+function babaDutyOverlay(g, rects, W, H, fy, frame) {
+  const { q, fh, mx, fq } = bDims(W, H, fy, rects), strip = !rects.some(o => o.x !== rects[0].x);
+  rects.forEach((r, n) => { const w = Math.min(r.w, r.h * 1.34), x = r.x, y = r.y, x2 = r.x + r.w, y2 = r.y + r.h, clip = fn => { g.save(); g.beginPath(); g.rect(x - mx, y, r.w + mx * 2, r.h); g.clip(); fn(); g.restore(); };
+    switch (n % 4) {
+      case 0: { babaSwingTag(g, x2 - w * .12, y + w * .17, w * .15, .14, x2 - w * .2, y); const iw = w * .17, hh = bH('o33', iw); bImg(g, 'o33', x2 - w * .13, y2 - hh * .44, iw, 0);
+        clip(() => babaTimeCard(g, x + w * .12, y2 - w * .07, w * .16, -.09)); break; }
+      case 1: { const iw = w * .26, hh = bH('o44', iw); bImg(g, 'o44', x + w * (Math.abs(y2 - fy) < 2 ? .52 : .16), y2 - hh * .42, iw, 0); babaReceipt(g, x2 - w * .13, y - 14 * q, w * .17, .05);
+        if (strip) { const sw = 34 * q, sh = r.h * .62, sx = mx * .5 - sw / 2, sy = y + r.h * .19; g.save(); g.fillStyle = 'rgba(255,255,255,.88)'; g.fillRect(sx, sy, sw, sh); g.fillStyle = '#17090F'; g.textAlign = 'center'; g.textBaseline = 'middle'; g.font = `700 ${Math.round(15 * q)}px 'Inter Tight', sans-serif`; for (let yy = sy + 26 * q; yy < sy + sh - 10 * q; yy += 44 * q) { g.fillText('XS', sx + sw / 2, yy); g.fillRect(sx + sw * .3, yy + 21 * q, sw * .4, 1.5 * q); } g.restore(); } break; }
+      case 2: { babaTaped(g, 'p39', x2 - w * .13, y2 - w * .2, w * .19, -.07, '매장 순찰 중');
+        const iw = w * .19, hh = bH('o49', iw); clip(() => bImg(g, 'o49', x + w * .13, y2 - hh * .48, iw, 0));
+        const sr = w * .05, sx = x2 - w * .09, sy = y - (bBelow(rects, rects[n - 1] || r) ? 22 * q : -sr); g.save(); g.translate(sx, sy); g.rotate(-.14); g.shadowColor = 'rgba(0,0,0,.3)'; g.shadowBlur = sr * .3; g.shadowOffsetY = sr * .1; g.fillStyle = '#EFFF3B'; g.beginPath(); g.arc(0, 0, sr, 0, 7); g.fill(); g.shadowColor = 'transparent'; g.fillStyle = '#17090F'; g.textAlign = 'center'; g.textBaseline = 'middle'; g.font = `${Math.round(sr * .42)}px 'Anton', sans-serif`; g.fillText('STAFF PICK', 0, -sr * .18); g.font = `900 ${Math.round(sr * .3)}px 'Gothic A1', sans-serif`; g.fillText('바바 추천', 0, sr * .3); g.restore(); break; }
+      default: babaStampBox(g, x + w * .13, y + w * .09, w * .19, -.17, '근무태도', '완벽', '#FF2D8E'); babaTaped(g, 'p47', x2 - w * .12, y + w * .17, w * .16, .07, '곰 아님. 확인 완료', true);
+    } });
+  babaIdCard(g, mx * .45 + 144 * fq, fy + fh * .33, 288 * fq, -.09);
+  const iw = Math.min(415 * fq, rects[0].w * .6), hh = bH('o36', iw); bImg(g, 'o36', W - iw * .5 - 14 * fq, H - hh * .5 - 6 * fq, iw, 0);
+}
+
+/* ④ 바바 블랙: 검정 인화지에 큼직한 바바 */
+function babaBlackPaper(g, W, H, fy, rects, rnd) {
+  const { q, fh, fq } = bDims(W, H, fy, rects); babaGrain(g, W, H, rnd, .025);
+  const cx = W / 2 - 110 * fq; g.fillStyle = '#f2efe8'; g.textAlign = 'center'; g.textBaseline = 'middle';
+  g.font = `700 ${Math.round(46 * fq)}px 'Inter Tight', sans-serif`; bTrack(g, 'BABA', cx, fy + fh * .4, 26 * fq);
+  g.fillStyle = '#8d8a84'; g.font = `600 ${Math.round(15 * fq)}px 'Inter Tight', sans-serif`; bTrack(g, fmtDate(new Date()), cx, fy + fh * .62, 4 * fq);
+  bLogo(g, W / 2 - 420 * fq, fy + fh * .48, 160 * fq);
+}
+function babaBlackOverlay(g, rects, W, H, fy) {
+  const { q, fh, fq } = bDims(W, H, fy, rects);
+  rects.forEach((r, n) => { const w = Math.min(r.w, r.h * 1.34), x = r.x, y = r.y, x2 = r.x + r.w, y2 = r.y + r.h;
+    switch (n % 4) {
+      case 0: bImg(g, 'k26', x2 - w * .09, y + w * .17, w * .3, .16); break;
+      case 1: bImg(g, 'k48', x2 - w * .1, y2 - w * .17, w * .3, .08); break;
+      case 2: { const iw = w * .36, hh = bH('k54', iw); g.save(); g.beginPath(); g.rect(x, y, r.w, r.h); g.clip(); bImg(g, 'k54', x + iw * .47, y2 - hh * .47, iw, 0); g.restore(); break; }
+      default: break;
+    } });
+  const iw = Math.min(450 * fq, rects[0].w * .56), hh = bH('k56', iw); bImg(g, 'k56', W - iw * .47, H - hh * .47, iw, 0);
+}
+
+/* ③ 메종 바바: eau de 꼬순내 */
+function babaMaisonPaper(g, W, H, fy, rects, rnd) {
+  const { q, fh, mx, topM, fq } = bDims(W, H, fy, rects), OX = '#5A0F1C', BONE = '#EFE8DC', OC = '#B08D3C';
+  g.fillStyle = 'rgba(90,15,28,.05)'; for (let n = 0; n < W * H / 900; n++) g.fillRect(rnd() * W, rnd() * H, 1.6 * q, 1.6 * q);
+  g.strokeStyle = '#BFCBA8'; g.lineWidth = 12 * q; g.lineCap = 'round'; g.beginPath(); for (let y = -20 * q; y <= fy + fh * .62; y += 10 * q) { const amp = (W / 2 - mx * .45) * Math.min(1, (fy + fh * .62 - y) / (300 * q)); g.lineTo(W / 2 - 290 * fq * (1 - Math.min(1, (fy + fh * .62 - y) / (300 * q))) + Math.sin(y / (300 * q) + 1) * amp, y); } g.stroke();
+  g.strokeStyle = OX; g.lineWidth = 1.5 * q; g.strokeRect(22 * q, 22 * q, W - 44 * q, H - 44 * q);
+  g.textAlign = 'center'; g.textBaseline = 'middle';
+  { const f1 = `${Math.round(50 * q)}px 'Instrument Serif', 'Nanum Myeongjo', serif`, f2 = 'italic ' + f1; g.font = f1; const w1 = g.measureText('Maison ').width; g.font = f2; const w2 = g.measureText('Baba').width, tot = w1 + w2, x0 = W / 2 - tot / 2; g.fillStyle = BONE; g.fillRect(x0 - 26 * q, topM * .2, tot + 52 * q, topM * .7); g.fillStyle = OX; g.textAlign = 'left'; g.font = f1; g.fillText('Maison ', x0, topM * .56); g.font = f2; g.fillText('Baba', x0 + w1, topM * .56); g.textAlign = 'center'; }
+  g.save(); g.translate(W - mx * .5, (topM + fy) / 2); g.rotate(Math.PI / 2); g.font = `800 ${Math.round(23 * q)}px 'Nanum Myeongjo', serif`; { const t = '향은 없습니다. 태도만 있습니다.', m = g.measureText(t).width; g.fillStyle = BONE; g.fillRect(-m / 2 - 18 * q, -20 * q, m + 36 * q, 40 * q); g.fillStyle = OX; g.fillText(t, 0, 0); } g.restore();
+  g.save(); g.translate(mx * .5, (topM + fy) / 2); g.rotate(-Math.PI / 2); g.font = `600 ${Math.round(13 * q)}px 'Inter Tight', sans-serif`; { const t = 'EAU DE KKOSUNNAE  ·  NATURAL SPRAY  ·  50ML  ·  4 CUTS', tot = bTrack(g, t, 0, 0, 4 * q, true); g.fillStyle = BONE; g.fillRect(-tot / 2 - 16 * q, -14 * q, tot + 32 * q, 28 * q); g.fillStyle = '#1A1A1A'; bTrack(g, t, 0, 0, 4 * q); } g.restore();
+  // 하단
+  const cx = W / 2, px = cx - 290 * fq, py = fy + fh * .62; g.fillStyle = BONE; g.fillRect(cx - 560 * fq, fy + 8 * q, 1120 * fq, fh * .93 - 8 * q - 30 * q);
+  g.fillStyle = '#BFCBA8'; g.beginPath(); g.ellipse(px, py, 205 * fq, 30 * fq, 0, 0, 7); g.fill(); g.fillStyle = '#a9b790'; g.beginPath(); g.ellipse(px, py + 10 * fq, 205 * fq, 30 * fq, 0, 0, Math.PI); g.fill();
+  const tx = cx - 30 * fq; g.textAlign = 'left'; g.textBaseline = 'alphabetic';
+  g.fillStyle = OC; g.font = `italic ${Math.round(66 * fq)}px 'Instrument Serif', serif`; g.fillText('eau de', tx, fy + fh * .36); const ew = g.measureText('eau de ').width;
+  g.fillStyle = OX; g.font = `800 ${Math.round(54 * fq)}px 'Nanum Myeongjo', serif`; g.fillText('꼬순내', tx + ew + 4 * fq, fy + fh * .355);
+  g.fillStyle = '#1A1A1A'; g.font = `600 ${Math.round(14 * fq)}px 'Inter Tight', sans-serif`; g.textBaseline = 'middle'; { const t = 'N° 01  ·  50ML  ·  4 CUTS', tot = bTrack(g, t, 0, 0, 3 * fq, true); bTrack(g, t, tx + tot / 2, fy + fh * .5, 3 * fq); }
+  g.font = `700 ${Math.round(17 * fq)}px 'Gowun Batang', serif`; g.fillText('SEOUL — PARIS — 거실', tx, fy + fh * .64);
+  g.fillStyle = '#6b6156'; g.font = `400 ${Math.round(15 * fq)}px 'Gowun Batang', serif`; g.fillText('tested on humans.  ' + fmtDate(new Date()), tx, fy + fh * .76);
+  const lx = cx + 440 * fq; bLogo(g, lx, fy + fh * .5, 168 * fq, OX); g.fillStyle = OX; g.textAlign = 'center'; g.font = `600 ${Math.round(11 * fq)}px 'Inter Tight', sans-serif`; bTrack(g, 'EXCLUSIVELY AT', lx, fy + fh * .2, 3 * fq);
+}
+function babaSeal(g, cx, cy, r) {
+  g.save(); g.translate(cx, cy); g.shadowColor = 'rgba(30,5,10,.35)'; g.shadowBlur = r * .25; g.shadowOffsetY = r * .08; g.fillStyle = '#5A0F1C'; g.beginPath(); for (let n = 0; n <= 40; n++) { const t = n / 40 * Math.PI * 2, rr = r * (1 + .05 * Math.sin(t * 9) + .03 * Math.sin(t * 4 + 1)); g.lineTo(Math.cos(t) * rr, Math.sin(t) * rr); } g.closePath(); g.fill();
+  g.shadowColor = 'transparent'; g.strokeStyle = 'rgba(239,232,220,.55)'; g.lineWidth = r * .04; g.beginPath(); g.arc(0, 0, r * .74, 0, 7); g.stroke(); g.fillStyle = '#EFE8DC'; g.textAlign = 'center'; g.textBaseline = 'middle'; g.font = `italic ${Math.round(r * 1.25)}px 'Instrument Serif', serif`; g.fillText('B', 0, r * .02); g.restore();
+}
+function babaMaisonOverlay(g, rects, W, H, fy) {
+  const { q, fh, fq } = bDims(W, H, fy, rects), LB = ['N° 01 — SIDE-EYE', 'N° 02 — 무관심', 'N° 03 — 산책 거부', 'N° 04 — 간식'];
+  rects.forEach((r, n) => { const w = Math.min(r.w, r.h * 1.34), x = r.x, y = r.y, x2 = r.x + r.w, y2 = r.y + r.h;
+    g.font = `600 ${Math.round(w * .017)}px 'Inter Tight', 'Gothic A1', sans-serif`; const t = LB[n % 4], tot = bTrack(g, t, 0, 0, w * .003, true), lh = w * .036, lx = x + w * .018, ly = y2 - w * .018 - lh;
+    g.fillStyle = '#EFE8DC'; g.fillRect(lx, ly, tot + w * .03, lh); g.fillStyle = '#5A0F1C'; g.textBaseline = 'middle'; bTrack(g, t, lx + w * .015 + tot / 2, ly + lh * .52, w * .003);
+    switch (n % 4) {
+      case 0: { babaSeal(g, x + w * .5, y2 + w * .016, w * .05); const iw = w * .16, hh = bH('m33', iw); bImg(g, 'm33', x2 - w * .1, y2 - hh * .44, iw, -.06, 'soft'); break; }
+      case 1: { const iw = w * .29, hh = bH('m27', iw); bImg(g, 'm27', x2 - w * .15, y2 - hh * .46, iw, 0, 'soft'); break; }
+      case 2: { const iw = w * .27, hh = bH('m58', iw); bImg(g, 'm58', x + w * .4, Math.max(y - hh * .12, hh * .5 + 6 * q), iw, -.04, 'soft'); break; }
+      default: { const iw = w * .22, hh = bH('m49', iw); g.save(); g.beginPath(); g.rect(x, y, r.w + w, r.h); g.clip(); bImg(g, 'm49', x2 - w * .1, y2 - hh * .47, iw, 0); g.restore(); }
+    } });
+  const iw = 330 * fq; bImg(g, 'm44', W / 2 - 290 * fq, fy + fh * .62 - bH('m44', iw) * .36, iw, 0, 'soft');
 }
 function pigeonOverlay(g, rects) {
   rects.forEach((r, n) => { const w = r.w, h = r.h; g.save(); g.beginPath(); g.rect(r.x, r.y, w, h); g.clip(); g.translate(r.x, r.y);
@@ -1550,6 +1782,7 @@ function composeRaw(opts) {
   });
   if (frame.pattern === 'pigeon') { pigeonOverlay(g, lay.rects.map(r => ({ x: r.x * k, y: r.y * k, w: r.w * k, h: r.h * k }))); return c; }
   if (frame.pattern === 'sky') { skyOverlay(g, lay.rects.map(r => ({ x: r.x * k, y: r.y * k, w: r.w * k, h: r.h * k }))); return c; }
+  if (frame.pattern && frame.pattern.startsWith('baba-')) { ({ 'baba-dump': babaDumpOverlay, 'baba-duty': babaDutyOverlay, 'baba-black': babaBlackOverlay, 'baba-maison': babaMaisonOverlay })[frame.pattern](g, lay.rects.map(r => ({ x: r.x * k, y: r.y * k, w: r.w * k, h: r.h * k })), W, H, lay.footTop * k, frame); return c; }
   if (frame.pattern === 'kitsch') { kitschOverlay(g, lay.rects.map(r => ({ x: r.x * k, y: r.y * k, w: r.w * k, h: r.h * k }))); return c; }
   // 하단: 로고(워드마크) + 날짜
   const footTop = lay.footTop * k, footH = lay.footH * k;
@@ -1667,7 +1900,7 @@ function camError(err) {
 }
 function resetShootOpts() {
   S.filter = FILTERS[0]; S.timer = 3; S.prop = 'none'; S.snow = false; S.guide = false;
-  pressGroup($('#toneSeg'), 'data-tone', 'none'); pressGroup($('#timerSeg'), 'data-timer', 3); pressGroup($('#propSeg'), 'data-prop', 'none');
+  pressGroup($('#toneSeg'), 'data-tone', 'none'); pressGroup($('#timerSeg'), 'data-timer', 3); pressGroup($('#propSeg'), 'data-prop', 'none'); setPropCat(defaultPropCat());
   $('#btnSnow').setAttribute('aria-pressed', 'false'); $('#btnGuide').setAttribute('aria-pressed', 'false'); $('#gridGuide').hidden = true;
   setPropState(''); setLight(false); $('#memeName').hidden = true;
 }
@@ -1872,6 +2105,16 @@ function memeComposite2(src, W, H) {
   g.strokeText(name, x0, y0); g.strokeText(rest, x0 + wn, y0); g.fillStyle = '#ffe14d'; g.fillText(name, x0, y0); g.fillStyle = '#fff'; g.fillText(rest, x0 + wn, y0);
   return c;
 }
+// 소품 카테고리: 고른 묶음의 버튼만 보여 준다('없음'은 항상 보임)
+const PROP_CATS = { '크리스마스': ['hat', 'nose', 'band', 'hat+nose', 'band+nose', 'beard', 'hat+beard', 'elf'], '바바': ['pup', 'pup+pnose', 'hug', 'pup+hug'], '새해': ['luck'], '기타': ['meme', 'meme2', 'kris'] };
+let propCat = '크리스마스';
+function setPropCat(cat) {
+  propCat = PROP_CATS[cat] ? cat : '크리스마스'; const el = $('#propCats'); if (!el) return; el.replaceChildren();
+  Object.keys(PROP_CATS).forEach(c => { const b = document.createElement('button'); b.type = 'button'; b.className = 'chip'; b.textContent = c; b.setAttribute('aria-pressed', String(c === propCat)); b.addEventListener('click', () => setPropCat(c)); el.appendChild(b); });
+  $$('#propSeg [data-prop]').forEach(b => { const p = b.dataset.prop; b.classList.toggle('cat-off', p !== 'none' && !PROP_CATS[propCat].includes(p)); });
+}
+const defaultPropCat = () => document.body.classList.contains('xmas') ? '크리스마스' : '바바';
+setPropCat(defaultPropCat());
 function setPropState(msg) { const el = $('#propState'); el.hidden = !msg; el.textContent = msg || ''; }
 $('#propSeg').addEventListener('click', async (e) => {
   const b = e.target.closest('[data-prop]'); if (!b) return;
@@ -1924,6 +2167,9 @@ function drawProps(g, faces, w, h, prop) {
     if (has('band')) drawReindeerBand(g, top, faceW, faceH, ang);
     if (has('nose')) drawRudolphNose(g, nose, faceW * .15, ang);
     if (has('elf')) { drawElfEars(g, l, r, faceW, ang); drawElfHat(g, top, faceW, faceH, ang); }
+    if (has('pup')) drawPupEars(g, top, faceW, ang);
+    if (has('pnose')) drawPupNose(g, nose, faceW, ang);
+    if (has('hug')) drawPupHug(g, chin, faceW, ang);
     if (has('beard')) drawBeard(g, P(2), P(13), faceW, ang);
     if (has('luck')) drawLuck(g, faces.indexOf(lm), top, { x: (l.x + r.x) / 2, y: (top.y + chin.y) / 2 }, faceW, w, h);
   });
@@ -2102,6 +2348,25 @@ function drawSantaHatVector(g, anchor, hw, faceH, ang) {
   hairs(circ, 260, pom.r * .45, faceW * .009, 'rgba(255,255,255,.95)');
   hairs((t) => { const a = t * Math.PI * 2, rr = pom.r * rnd() * .8; return { x: pom.x + Math.cos(a) * rr, y: pom.y + Math.sin(a) * rr, a }; }, 220, pom.r * .35, faceW * .008, 'rgba(255,255,255,.6)');
   g.restore();
+}
+const PUP_EAR_IMG = new Image(); PUP_EAR_IMG.src = 'assets/baba/ear.webp';
+const PUP_NOSE_IMG = new Image(); PUP_NOSE_IMG.src = 'assets/baba/nose.webp';
+// 바바 귀: 이마 위 양쪽에 한 장을 좌우로 뒤집어 얹는다
+function drawPupEars(g, top, faceW, ang) {
+  const im = PUP_EAR_IMG; if (!(im.complete && im.naturalWidth)) return; const w = faceW * .58, h = w * im.naturalHeight / im.naturalWidth;
+  g.save(); g.translate(top.x, top.y); g.rotate(ang);
+  [1, -1].forEach(d => { g.save(); g.translate(d * faceW * .4, -faceW * .2); g.scale(d, 1); g.rotate(.3); g.shadowColor = 'rgba(0,0,0,.22)'; g.shadowBlur = faceW * .04; g.shadowOffsetY = faceW * .015; g.drawImage(im, -w / 2, -h * .62, w, h); g.restore(); });
+  g.restore();
+}
+const PUP_HUG_IMG = new Image(); PUP_HUG_IMG.src = 'assets/baba/hug.webp';
+// 바바 안기: 턱 아래 가슴 높이에 바바를 놓아 두 팔로 안은 것처럼 찍는다
+function drawPupHug(g, chin, faceW, ang) {
+  const im = PUP_HUG_IMG; if (!(im.complete && im.naturalWidth)) return; const w = faceW * 1.6, h = w * im.naturalHeight / im.naturalWidth;
+  g.save(); g.translate(chin.x, chin.y); g.rotate(ang * .6 - .06); g.shadowColor = 'rgba(0,0,0,.28)'; g.shadowBlur = faceW * .06; g.shadowOffsetY = faceW * .02; g.drawImage(im, -w * .5, faceW * .3, w, h); g.restore();
+}
+function drawPupNose(g, nose, faceW, ang) {
+  const im = PUP_NOSE_IMG; if (!(im.complete && im.naturalWidth)) return; const w = faceW * .36, h = w * im.naturalHeight / im.naturalWidth;
+  g.save(); g.translate(nose.x, nose.y); g.rotate(ang); g.drawImage(im, -w / 2, -h * .5 - faceW * .05, w, h); g.restore();
 }
 const BEARD_IMG = new Image(); BEARD_IMG.src = 'assets/santa-beard.png';
 const ELF_HAT_IMG = new Image(); ELF_HAT_IMG.src = 'assets/elf-hat.png';
@@ -2461,7 +2726,7 @@ $('#btnRestart').addEventListener('click', () => {
     document.body.classList.toggle('xmas', on); $('#scene').classList.toggle('xmas', on);
     $('#btnXmas').setAttribute('aria-pressed', String(on));
     S.frameCat = on ? '크리스마스' : '색상'; S.prop = 'none'; S.snow = false;
-    pressGroup($('#propSeg'), 'data-prop', S.prop);
+    pressGroup($('#propSeg'), 'data-prop', S.prop); setPropCat(defaultPropCat());
   };
   apply();
   $('#btnXmas').addEventListener('click', () => { on = !on; apply(); beep(on ? 988 : 660, .08, .07); });
@@ -2496,7 +2761,7 @@ $('#door').addEventListener('click', () => enterBooth(true));
 $('#btnHomeStart').addEventListener('click', () => enterBooth(true));
 document.body.classList.add('home');
 applyCellAspect();
-try { Promise.all(["800 40px 'Nanum Myeongjo'", "40px 'Jua'", "40px 'Pacifico'", "400 40px 'Great Vibes'", "900 40px 'Gothic A1'", "40px 'East Sea Dokdo'", "40px 'Nanum Brush Script'", "900 40px 'Cinzel'", "700 40px 'Inter Tight'"].map(f => document.fonts.load(f, '복福aA하늘'))).then(() => { frameCache.clear(); if (S.screen === 'frame') buildFrameGrid($('#frameGrid')); if (S.screen === 'pick') refreshPick(); }); } catch (e) {}
+try { Promise.all(["800 40px 'Nanum Myeongjo'", "40px 'Jua'", "40px 'Pacifico'", "400 40px 'Great Vibes'", "900 40px 'Gothic A1'", "40px 'East Sea Dokdo'", "40px 'Nanum Brush Script'", "900 40px 'Cinzel'", "700 40px 'Inter Tight'", "40px 'Black Han Sans'", "40px 'Anton'", "40px 'Instrument Serif'", "italic 40px 'Instrument Serif'", "40px 'VT323'", "700 40px 'Space Mono'", "900 40px 'Gothic A1'"].map(f => document.fonts.load(f, '복福aA하늘'))).then(() => { frameCache.clear(); if (S.screen === 'frame') buildFrameGrid($('#frameGrid')); if (S.screen === 'pick') refreshPick(); }); } catch (e) {}
 if (!window.isSecureContext) {
   const n = document.createElement('p'); n.className = 'note warn'; n.style.textAlign = 'center';
   n.textContent = '지금 주소는 http라서 카메라가 열리지 않아요. localhost 또는 https로 접속해 주세요.';
